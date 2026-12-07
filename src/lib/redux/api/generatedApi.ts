@@ -431,6 +431,24 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ["Organizations"],
       }),
+      organizationControllerGetLatestEwihubSync: build.query<
+        OrganizationControllerGetLatestEwihubSyncApiResponse,
+        OrganizationControllerGetLatestEwihubSyncApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/organizations/${queryArg.id}/sync-ewihub/latest`,
+        }),
+        providesTags: ["Organizations"],
+      }),
+      organizationControllerGetEwihubSync: build.query<
+        OrganizationControllerGetEwihubSyncApiResponse,
+        OrganizationControllerGetEwihubSyncApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/organizations/${queryArg.id}/sync-ewihub/${queryArg.jobId}`,
+        }),
+        providesTags: ["Organizations"],
+      }),
       organizationControllerSeedFromFile: build.mutation<
         OrganizationControllerSeedFromFileApiResponse,
         OrganizationControllerSeedFromFileApiArg
@@ -677,15 +695,26 @@ export type OrganizationControllerRemoveUserApiArg = {
   userId: string;
 };
 export type OrganizationControllerSyncFromEwihubSuperAdminApiResponse =
-  /** status 200  */ SyncResultRo;
+  /** status 202  */ SyncJobRo;
 export type OrganizationControllerSyncFromEwihubSuperAdminApiArg = {
   id: string;
 };
 export type OrganizationControllerSyncFromEwihubApiResponse =
-  /** status 200  */ SyncResultRo;
+  /** status 202  */ SyncJobRo;
 export type OrganizationControllerSyncFromEwihubApiArg = {
   id: string;
   syncEwihubDto: SyncEwihubDto;
+};
+export type OrganizationControllerGetLatestEwihubSyncApiResponse =
+  /** status 200  */ SyncJobRo;
+export type OrganizationControllerGetLatestEwihubSyncApiArg = {
+  id: string;
+};
+export type OrganizationControllerGetEwihubSyncApiResponse =
+  /** status 200  */ SyncJobRo;
+export type OrganizationControllerGetEwihubSyncApiArg = {
+  id: string;
+  jobId: string;
 };
 export type OrganizationControllerSeedFromFileApiResponse =
   /** status 200  */ SeedResultRo;
@@ -1316,6 +1345,17 @@ export type SyncResultRo = {
   /** Per-employee errors (non-fatal) */
   errors: string[];
 };
+export type SyncJobRo = {
+  id: string;
+  status: "queued" | "running" | "succeeded" | "failed";
+  createdAt: string;
+  startedAt?: string;
+  finishedAt?: string;
+  totalProfiles?: number;
+  processedProfiles?: number;
+  result?: SyncResultRo;
+  error?: string;
+};
 export type SyncEwihubDto = {
   /** EWI Hub login email (organization user credential) */
   email: string;
@@ -1386,5 +1426,9 @@ export const {
   useOrganizationControllerRemoveUserMutation,
   useOrganizationControllerSyncFromEwihubSuperAdminMutation,
   useOrganizationControllerSyncFromEwihubMutation,
+  useOrganizationControllerGetLatestEwihubSyncQuery,
+  useLazyOrganizationControllerGetLatestEwihubSyncQuery,
+  useOrganizationControllerGetEwihubSyncQuery,
+  useLazyOrganizationControllerGetEwihubSyncQuery,
   useOrganizationControllerSeedFromFileMutation,
 } = injectedRtkApi;

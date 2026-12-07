@@ -14,7 +14,6 @@ import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import SaveRoundedIcon from "@mui/icons-material/SaveRounded";
-import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
 import { useParams, useRouter } from "next/navigation";
 import {
   useOrganizationControllerFindOneQuery,
@@ -24,13 +23,13 @@ import {
   useOrganizationControllerGetUsersQuery,
   useOrganizationControllerAddUserMutation,
   useOrganizationControllerRemoveUserMutation,
-  useOrganizationControllerSyncFromEwihubMutation,
 } from "@/lib/redux/api/generatedApi";
 import OrgFormFields, { type OrgFormValues } from "@/components/organisms/OrgFormFields";
 import ConfirmDialog from "@/components/molecules/ConfirmDialog";
 import ApiKeyDisplay from "@/components/molecules/ApiKeyDisplay";
 import { Tooltip } from "@mui/material";
 import { DEFAULT_FOLLOW_UP_STATUSES } from "@/constants";
+import EwihubSyncCard from "./EwihubSyncCard";
 
 const EMPTY_FORM: OrgFormValues = {
   name: "",
@@ -56,7 +55,6 @@ export default function OrganizationDetailPage() {
   const [regenerateKey, { isLoading: isRegenerating }] = useOrganizationControllerRegenerateApiKeyMutation();
   const [addUser, { isLoading: isAddingUser }] = useOrganizationControllerAddUserMutation();
   const [removeUser, { isLoading: isRemovingUser }] = useOrganizationControllerRemoveUserMutation();
-  const [syncEwihub, { isLoading: isSyncing }] = useOrganizationControllerSyncFromEwihubMutation();
 
   const [form, setForm] = useState<OrgFormValues>(EMPTY_FORM);
   const handleFormChange = useCallback(
@@ -102,13 +100,6 @@ export default function OrganizationDetailPage() {
   const [regenConfirmOpen, setRegenConfirmOpen] = useState(false);
   const [deleteOrgOpen, setDeleteOrgOpen] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
-  const [syncOpen, setSyncOpen] = useState(false);
-  const [syncEmail, setSyncEmail] = useState("");
-  const [syncPassword, setSyncPassword] = useState("");
-  const [syncResult, setSyncResult] = useState<{
-    success: boolean; message: string; totalScraped: number;
-    created: number; updated: number; errors: string[];
-  } | null>(null);
 
   const [userFirstName, setUserFirstName] = useState("");
   const [userLastName, setUserLastName] = useState("");
@@ -174,18 +165,6 @@ export default function OrganizationDetailPage() {
       await removeUser({ id: orgId, userId: deleteUserTarget.id }).unwrap();
       setDeleteUserTarget(null);
     } catch (err) { console.error("Failed to remove user:", err); }
-  };
-
-  const handleSync = async () => {
-    try {
-      const result = await syncEwihub({
-        id: orgId,
-        syncEwihubDto: { email: syncEmail, password: syncPassword },
-      }).unwrap();
-      setSyncResult(result);
-      setSyncEmail(""); setSyncPassword("");
-      showSuccess(`Sync complete: ${result.created} created, ${result.updated} updated`, 5000);
-    } catch (err) { console.error("Failed to sync from EWI Hub:", err); }
   };
 
   const handleDeleteOrg = async () => {
@@ -263,23 +242,7 @@ export default function OrganizationDetailPage() {
 
         <Grid size={{ xs: 12, md: 5 }}>
           <Stack spacing={2}>
-            <Card>
-              <CardContent sx={{ p: { xs: 2, md: 3 } }}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>EWI Hub Sync</Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                  Import employee data from ewihub.com using organization credentials.
-                </Typography>
-                <Button
-                  variant="outlined" size="small"
-                  startIcon={isSyncing ? <CircularProgress size={14} /> : <SyncRoundedIcon />}
-                  onClick={() => setSyncOpen(true)}
-                  disabled={isSyncing}
-                  sx={{ textTransform: "none", fontWeight: 600 }}
-                >
-                  Sync from EWI Hub
-                </Button>
-              </CardContent>
-            </Card>
+            <EwihubSyncCard key={orgId} orgId={orgId} />
 
             <Card>
               <CardContent sx={{ p: { xs: 2, md: 3 } }}>
@@ -449,43 +412,6 @@ export default function OrganizationDetailPage() {
           This will invalidate the current API key. Any integrations using the old key will stop working.
         </Typography>
       </ConfirmDialog>
-
-      <Dialog
-        open={syncOpen}
-        onClose={() => { if (!isSyncing) { setSyncOpen(false); setSyncEmail(""); setSyncPassword(""); setSyncResult(null); } }}
-        maxWidth="sm" fullWidth
-      >
-        <DialogTitle sx={{ fontWeight: 700 }}>Sync from EWI Hub</DialogTitle>
-        <DialogContent>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Enter EWI Hub credentials for this organization. Employee profiles will be scraped and synced into the system.
-          </Typography>
-          {syncResult && (
-            <Alert severity={syncResult.success ? "success" : "error"} sx={{ mb: 2 }} onClose={() => setSyncResult(null)}>
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>{syncResult.message}</Typography>
-              <Typography variant="caption" color="text.secondary">
-                Scraped: {syncResult.totalScraped} · Created: {syncResult.created} · Updated: {syncResult.updated}
-                {syncResult.errors.length > 0 && ` · Errors: ${syncResult.errors.length}`}
-              </Typography>
-            </Alert>
-          )}
-          <Stack spacing={2} sx={{ mt: 1 }}>
-            <TextField label="EWI Hub Email" type="email" value={syncEmail} onChange={(e) => setSyncEmail(e.target.value)} fullWidth required size="small" disabled={isSyncing} />
-            <TextField label="EWI Hub Password" type="password" value={syncPassword} onChange={(e) => setSyncPassword(e.target.value)} fullWidth required size="small" disabled={isSyncing} />
-          </Stack>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => { setSyncOpen(false); setSyncEmail(""); setSyncPassword(""); setSyncResult(null); }} disabled={isSyncing} sx={{ textTransform: "none" }}>
-            {syncResult ? "Close" : "Cancel"}
-          </Button>
-          <Button variant="contained" onClick={handleSync} disabled={!syncEmail.trim() || !syncPassword.trim() || isSyncing}
-            startIcon={isSyncing ? <CircularProgress size={16} /> : <SyncRoundedIcon />}
-            sx={{ textTransform: "none", fontWeight: 600 }}
-          >
-            {isSyncing ? "Syncing..." : "Start Sync"}
-          </Button>
-        </DialogActions>
-      </Dialog>
 
       <ConfirmDialog
         open={deleteOrgOpen}
