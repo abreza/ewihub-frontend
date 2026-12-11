@@ -544,14 +544,20 @@ export type EmployeeControllerGetCourseReportApiArg = {
   search?: string;
   /** Filter by training status */
   status?: string;
-  /** Sort field */
-  sortBy?: "name" | "email" | "createdAt" | "updatedAt";
   /** Sort direction */
   sortOrder?: "asc" | "desc";
   /** Page number */
   page?: number;
   /** Items per page */
   limit?: number;
+  /** Sort field. Training date fields use the displayed attempt. */
+  sortBy?:
+    | "name"
+    | "email"
+    | "createdAt"
+    | "updatedAt"
+    | "startedDate"
+    | "completedDate";
 };
 export type EmployeeControllerGetBodyAggregationApiResponse =
   /** status 200  */ DiscomfortSummaryRo;

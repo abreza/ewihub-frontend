@@ -15,7 +15,7 @@ import {
   useEmployeeControllerGetStatsQuery,
 } from "@/lib/redux/api/generatedApi";
 import { STATUS_CONFIG, DEFAULT_STATUS_STYLE } from "@/constants";
-import { usePaginatedTable } from "@/hooks/usePaginatedTable";
+import { useCourseReportTable } from "@/hooks/usePaginatedTable";
 import PageHeader from "@/components/atoms/PageHeader";
 import FilterButtons from "@/components/atoms/FilterButtons";
 import SearchField from "@/components/atoms/SearchField";
@@ -38,7 +38,7 @@ export default function OfficeErgonomicsPage() {
     searchTerm, setSearchTerm,
     page, setPage, pageSize, setPageSize,
     sortBy, sortOrder, handleSort,
-  } = usePaginatedTable();
+  } = useCourseReportTable();
 
   const { data: rawStats } = useEmployeeControllerGetStatsQuery();
 
@@ -191,7 +191,7 @@ export default function OfficeErgonomicsPage() {
                 <Table size="small" sx={{ minWidth: 500 }}>
                   <TableHead>
                     <TableRow>
-                      <TableCell>
+                      <TableCell sortDirection={sortBy === "name" ? sortOrder : false}>
                         <TableSortLabel
                           active={sortBy === "name"}
                           direction={sortBy === "name" ? sortOrder : "asc"}
@@ -200,20 +200,20 @@ export default function OfficeErgonomicsPage() {
                           Name
                         </TableSortLabel>
                       </TableCell>
-                      <TableCell>
+                      <TableCell sortDirection={sortBy === "startedDate" ? sortOrder : false}>
                         <TableSortLabel
-                          active={sortBy === "createdAt"}
-                          direction={sortBy === "createdAt" ? sortOrder : "desc"}
-                          onClick={() => handleSort("createdAt")}
+                          active={sortBy === "startedDate"}
+                          direction={sortBy === "startedDate" ? sortOrder : "desc"}
+                          onClick={() => handleSort("startedDate")}
                         >
                           Started
                         </TableSortLabel>
                       </TableCell>
-                      <TableCell>
+                      <TableCell sortDirection={sortBy === "completedDate" ? sortOrder : false}>
                         <TableSortLabel
-                          active={sortBy === "updatedAt"}
-                          direction={sortBy === "updatedAt" ? sortOrder : "desc"}
-                          onClick={() => handleSort("updatedAt")}
+                          active={sortBy === "completedDate"}
+                          direction={sortBy === "completedDate" ? sortOrder : "desc"}
+                          onClick={() => handleSort("completedDate")}
                         >
                           Completed
                         </TableSortLabel>
