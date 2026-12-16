@@ -30,6 +30,7 @@ import ApiKeyDisplay from "@/components/molecules/ApiKeyDisplay";
 import { Tooltip } from "@mui/material";
 import { DEFAULT_FOLLOW_UP_STATUSES } from "@/constants";
 import EwihubSyncCard from "./EwihubSyncCard";
+import { getAddUserErrorMessage } from "./addUserError";
 
 const EMPTY_FORM: OrgFormValues = {
   name: "",
@@ -53,7 +54,8 @@ export default function OrganizationDetailPage() {
   const [updateOrg, { isLoading: isUpdating }] = useOrganizationControllerUpdateMutation();
   const [removeOrg] = useOrganizationControllerRemoveMutation();
   const [regenerateKey, { isLoading: isRegenerating }] = useOrganizationControllerRegenerateApiKeyMutation();
-  const [addUser, { isLoading: isAddingUser }] = useOrganizationControllerAddUserMutation();
+  const [addUser, { isLoading: isAddingUser, error: addUserError, reset: resetAddUser }] =
+    useOrganizationControllerAddUserMutation();
   const [removeUser, { isLoading: isRemovingUser }] = useOrganizationControllerRemoveUserMutation();
 
   const [form, setForm] = useState<OrgFormValues>(EMPTY_FORM);
@@ -112,7 +114,9 @@ export default function OrganizationDetailPage() {
     setTimeout(() => setSuccessMsg(""), ms);
   };
 
-  const resetUserForm = () => {
+  const closeAddUser = () => {
+    setAddUserOpen(false);
+    resetAddUser();
     setUserFirstName(""); setUserLastName(""); setUserEmail("");
     setUserUsername(""); setUserPassword("");
   };
@@ -145,18 +149,16 @@ export default function OrganizationDetailPage() {
   };
 
   const handleAddUser = async () => {
-    try {
-      await addUser({
-        id: orgId,
-        addOrgUserDto: {
-          firstName: userFirstName, lastName: userLastName,
-          email: userEmail, username: userUsername, password: userPassword,
-        },
-      }).unwrap();
-      setAddUserOpen(false);
-      resetUserForm();
-      showSuccess("User added successfully");
-    } catch (err) { console.error("Failed to add user:", err); }
+    const result = await addUser({
+      id: orgId,
+      addOrgUserDto: {
+        firstName: userFirstName, lastName: userLastName,
+        email: userEmail, username: userUsername, password: userPassword,
+      },
+    });
+    if ("error" in result) return;
+    closeAddUser();
+    showSuccess("User added successfully");
   };
 
   const handleDeleteUser = async () => {
@@ -360,22 +362,28 @@ export default function OrganizationDetailPage() {
       </Grid>
 
 
-      <Dialog open={addUserOpen} onClose={() => { setAddUserOpen(false); resetUserForm(); }} maxWidth="sm" fullWidth>
+      <Dialog open={addUserOpen} onClose={() => { if (!isAddingUser) closeAddUser(); }} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ fontWeight: 700 }}>Add User</DialogTitle>
         <DialogContent>
-          <Stack spacing={2} sx={{ mt: 1 }}>
+          <Stack spacing={2} sx={{ mt: 1 }} onChange={() => { if (addUserError) resetAddUser(); }}>
+            {addUserError && (
+              <Alert severity="error" sx={{ whiteSpace: "pre-line" }}>
+                {getAddUserErrorMessage(addUserError)}
+              </Alert>
+            )}
             <Box sx={{ display: "flex", gap: 2 }}>
               <TextField label="First Name" value={userFirstName} onChange={(e) => setUserFirstName(e.target.value)} fullWidth required size="small" />
               <TextField label="Last Name" value={userLastName} onChange={(e) => setUserLastName(e.target.value)} fullWidth required size="small" />
             </Box>
             <TextField label="Email" type="email" value={userEmail} onChange={(e) => setUserEmail(e.target.value)} fullWidth required size="small" />
-            <TextField label="Username" value={userUsername} onChange={(e) => setUserUsername(e.target.value)} fullWidth required size="small" />
+            <TextField label="Username" value={userUsername} onChange={(e) => setUserUsername(e.target.value)} fullWidth required size="small"
+              helperText="At least 3 characters" />
             <TextField label="Password" type="password" value={userPassword} onChange={(e) => setUserPassword(e.target.value)} fullWidth required size="small"
-              helperText="Min 8 characters, must include letter and number" />
+              helperText="At least 6 characters" />
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => { setAddUserOpen(false); resetUserForm(); }} sx={{ textTransform: "none" }}>Cancel</Button>
+          <Button onClick={closeAddUser} disabled={isAddingUser} sx={{ textTransform: "none" }}>Cancel</Button>
           <Button variant="contained" onClick={handleAddUser}
             disabled={!userFirstName.trim() || !userLastName.trim() || !userEmail.trim() || !userUsername.trim() || !userPassword.trim() || isAddingUser}
             sx={{ textTransform: "none", fontWeight: 600 }}
