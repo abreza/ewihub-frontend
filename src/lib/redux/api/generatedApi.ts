@@ -911,6 +911,8 @@ export type BodyPartDiscomfortRo = {
   severity: number;
 };
 export type SelfAssessmentCourseDataRo = {
+  officeType?: "Home" | "Company";
+  riskLevel?: "Low" | "Medium" | "High";
   demographic?: DemographicRo;
   discomforts?: DiscomfortRo[];
   actions?: string[];
@@ -1031,6 +1033,8 @@ export type ProgramStatsRo = {
   completionRate: number;
 };
 export type CourseReportRowRo = {
+  officeType?: "Home" | "Company";
+  riskLevel?: "Low" | "Medium" | "High";
   /** Employee ID */
   employeeId: string;
   /** Employee name */
@@ -1155,6 +1159,8 @@ export type BodyPartDiscomfortDto = {
   severity: number;
 };
 export type SelfAssessmentCourseDataDto = {
+  officeType?: "Home" | "Company";
+  riskLevel?: "Low" | "Medium" | "High";
   demographic?: DemographicDto;
   discomforts?: DiscomfortDto[];
   actions?: string[];
@@ -1222,7 +1228,7 @@ export type LmsPayloadDto = {
   status: "started" | "finished";
   /** Organization API key */
   apiKey: string;
-  /** Course-specific data payload (null for started, object for finished) */
+  /** Course data (null for started). Self Assessment accepts officeType (Home or Company) and riskLevel (Low, Medium or High). */
   data?: object;
 };
 export type OrganizationDetailRo = {

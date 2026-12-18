@@ -9,7 +9,9 @@ import BodyDiagram from "@/components/organisms/bodyDiagram/BodyDiagram";
 export interface SelfAssessmentDetailData {
   started: string;
   completed: string;
-  demographic: DemographicData;
+  demographic: DemographicData | null;
+  officeType: string;
+  riskLevel: string;
   discomforts: string;
   action: string;
   equipment: string;
@@ -36,7 +38,9 @@ const SelfAssessmentSection = ({
         <Box sx={{ p: { xs: 2, sm: 2.5 } }}>
           <DetailRow label="Started" value={detail.started} icon={<AccessTimeIcon />} />
           <DetailRow label="Completed" value={detail.completed} icon={<AccessTimeIcon />} />
-          <DetailRow label="Demographic" value={<DemographicDisplay {...detail.demographic} />} />
+          <DetailRow label="Demographic" value={detail.demographic ? <DemographicDisplay {...detail.demographic} /> : "-"} />
+          <DetailRow label="Office Type" value={detail.officeType} />
+          <DetailRow label="Risk Level" value={detail.riskLevel} />
           <DetailRow label="Discomforts" value={detail.discomforts} />
           <DetailRow label="Action" value={detail.action} />
           <DetailRow label="Equipment" value={detail.equipment} />

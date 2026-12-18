@@ -337,7 +337,7 @@ export default function SelfAssessmentPage() {
                   <CircularProgress size={28} />
                 </Box>
               ) : (
-                <Table size="small" sx={{ minWidth: 580 }}>
+                <Table size="small" sx={{ minWidth: 800 }}>
                   <TableHead>
                     <TableRow>
                       <TableCell sortDirection={sortBy === "name" ? sortOrder : false}>
@@ -369,6 +369,8 @@ export default function SelfAssessmentPage() {
                       </TableCell>
                       <TableCell>Status</TableCell>
                       <TableCell>Result</TableCell>
+                      <TableCell>Office Type</TableCell>
+                      <TableCell>Risk Level</TableCell>
                       {org?.enableFollowUpStatus && <TableCell>Follow-Up</TableCell>}
                     </TableRow>
                   </TableHead>
@@ -394,6 +396,8 @@ export default function SelfAssessmentPage() {
                               {row.resultText}
                             </Typography>
                           </TableCell>
+                          <TableCell>{row.officeType || "-"}</TableCell>
+                          <TableCell>{row.riskLevel || "-"}</TableCell>
                           {org?.enableFollowUpStatus && (
                             <TableCell onClick={(e) => e.stopPropagation()}>
                               <FollowUpStatusSelect
@@ -408,7 +412,7 @@ export default function SelfAssessmentPage() {
                     })}
                     {!isLoadingReport && rows.length === 0 && (
                       <TableRow>
-                        <TableCell colSpan={6} sx={{ textAlign: "center", py: 4 }}>
+                        <TableCell colSpan={org?.enableFollowUpStatus ? 8 : 7} sx={{ textAlign: "center", py: 4 }}>
                           <Typography variant="body2" color="text.secondary">No data found</Typography>
                         </TableCell>
                       </TableRow>

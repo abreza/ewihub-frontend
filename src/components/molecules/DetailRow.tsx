@@ -17,7 +17,7 @@ const DetailRow = ({ label, value, icon }: { label: string; value: React.ReactNo
       <Typography variant="body2" sx={{ fontWeight: 600, color: "text.secondary" }}>{label}</Typography>
     </Box>
     <Box sx={{ flex: 1 }}>
-      <Typography variant="body2" sx={{ whiteSpace: "pre-line" }}>{value}</Typography>
+      <Typography component="div" variant="body2" sx={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{value}</Typography>
     </Box>
   </Box>
 );

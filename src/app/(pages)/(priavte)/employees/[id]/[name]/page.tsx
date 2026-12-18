@@ -10,9 +10,11 @@ import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
 import EmailRoundedIcon from "@mui/icons-material/EmailRounded";
 import { useParams } from "next/navigation";
 import {
+  type SelfAssessmentCourseDataRo,
   useEmployeeControllerFindOneQuery,
   useOrganizationControllerFindOneQuery,
 } from "@/lib/redux/api/generatedApi";
+import { buildIssues } from "@/utils/assessmentIssues";
 import StatusChip from "@/components/atoms/StatusChip";
 import SearchField from "@/components/atoms/SearchField";
 import FilterButtons from "@/components/atoms/FilterButtons";
@@ -106,17 +108,6 @@ export default function EmployeeDetailPage() {
       return d.map((x) => `${x.area}: ${x.severity ?? "?"}`).join(", ");
     };
 
-    const buildIssues = (i: any) => {
-      if (!i) return "No issues";
-      const parts = [];
-      if (i.recommendations?.length) parts.push(...i.recommendations);
-      if (i.actionItems?.length) parts.push(...i.actionItems);
-      if (i.suggestions?.length) parts.push(...i.suggestions);
-      if (i.other?.length) parts.push(...i.other);
-      if (parts.length === 0) return i.raw?.trim() || "No issues";
-      return parts.join("\n");
-    };
-
     const buildBodyData = (bp: any[]) => {
       const data: Record<string, number> = {};
       if (!bp) return data;
@@ -126,25 +117,24 @@ export default function EmployeeDetailPage() {
       return data;
     };
 
-    const isSA = (data: any) =>
-      data && ("demographic" in data || "discomforts" in data || "bodyPartsDiscomfort" in data);
+    const assessmentDetails = (cd: SelfAssessmentCourseDataRo) => ({
+      demographic: cd.demographic ? buildDemographic(cd.demographic) : null,
+      officeType: cd.officeType || "-",
+      riskLevel: cd.riskLevel || "-",
+      discomforts: buildDiscomforts(cd.discomforts ?? []),
+      action: cd.actions?.length ? cd.actions.join(", ") : "-",
+      equipment: cd.equipment?.length ? cd.equipment.join("\n") : "-",
+      issues: buildIssues(cd.issues, cd.discomforts),
+      result: cd.result || cd.issues?.result || "-",
+      bodyData: buildBodyData(cd.bodyPartsDiscomfort ?? []),
+    });
 
-    let selfAssessmentDetail = null;
-    if (saTraining?.courseData && isSA(saTraining.courseData)) {
-      const cd = saTraining.courseData as any;
-      selfAssessmentDetail = {
-        trainingId: saTraining.id,
-        started: saTraining.startedDate || "-",
-        completed: saTraining.completedDate || "-",
-        demographic: buildDemographic(cd.demographic),
-        discomforts: buildDiscomforts(cd.discomforts),
-        action: cd.actions?.length ? cd.actions.join(", ") : "-",
-        equipment: cd.equipment?.length ? cd.equipment.join("\n") : "-",
-        issues: buildIssues(cd.issues),
-        result: cd.result || cd.issues?.result || "-",
-        bodyData: buildBodyData(cd.bodyPartsDiscomfort),
-      };
-    }
+    const selfAssessmentDetail = saTraining?.courseData ? {
+      trainingId: saTraining.id,
+      started: saTraining.startedDate || "-",
+      completed: saTraining.completedDate || "-",
+      ...assessmentDetails(saTraining.courseData),
+    } : null;
 
     const dateMap = new Map<string, any[]>();
     for (const t of emp.trainings) {
@@ -158,17 +148,8 @@ export default function EmployeeDetailPage() {
         completed: t.completedDate || "-",
       };
 
-      if (t.course === "Self Assessment" && t.courseData && isSA(t.courseData) && (t.courseData as any).demographic) {
-        const cd = t.courseData as any;
-        entry.details = {
-          demographic: buildDemographic(cd.demographic),
-          discomforts: buildDiscomforts(cd.discomforts),
-          action: cd.actions?.length ? cd.actions.join(", ") : "-",
-          equipment: cd.equipment?.length ? cd.equipment.join("\n") : "-",
-          issues: buildIssues(cd.issues),
-          result: cd.result || cd.issues?.result || "-",
-          bodyData: buildBodyData(cd.bodyPartsDiscomfort),
-        };
+      if (t.course === "Self Assessment" && t.courseData) {
+        entry.details = assessmentDetails(t.courseData);
       }
       dateMap.get(dateKey)!.push(entry);
     }
@@ -424,7 +405,9 @@ export default function EmployeeDetailPage() {
                                   <Box sx={{ p: 2 }}>
                                     <DetailRow label="Started" value={entry.started} icon={<AccessTimeIcon />} />
                                     <DetailRow label="Completed" value={entry.completed} icon={<AccessTimeIcon />} />
-                                    <DetailRow label="Demographic" value={<DemographicDisplay {...entry.details.demographic} />} />
+                                    <DetailRow label="Demographic" value={entry.details.demographic ? <DemographicDisplay {...entry.details.demographic} /> : "-"} />
+                                    <DetailRow label="Office Type" value={entry.details.officeType} />
+                                    <DetailRow label="Risk Level" value={entry.details.riskLevel} />
                                     <DetailRow label="Discomforts" value={entry.details.discomforts} />
                                     <DetailRow label="Action" value={entry.details.action} />
                                     <DetailRow label="Equipment" value={entry.details.equipment} />

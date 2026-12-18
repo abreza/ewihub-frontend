@@ -2,7 +2,7 @@
 
 var player = GetPlayer();
 
-player.SetVar("tmis_apiURL", "https://tmis.peyto.net/api/lms");
+player.SetVar("tmis_apiURL", "https://ewihub.posechecker.com/api/employees/lms/receive");
 player.SetVar("tmis_apiKey", "---");
 player.SetVar("tmis_debug", 1); // 1 or 0
 player.SetVar("tmis_courseSlug", "self-assessment");
@@ -59,6 +59,8 @@ var data = {
   apiKey: player.GetVar("tmis_apiKey"),
   data: {
     completedOn: player.GetVar("SystemDate"),
+    officeType: player.GetVar("Officetype"),
+    riskLevel: player.GetVar("RiskLevel"),
     age: player.GetVar("Age"),
     height: player.GetVar("Height"),
     dominantHand: player.GetVar("DomHand"),
