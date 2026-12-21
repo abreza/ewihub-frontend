@@ -15,6 +15,7 @@ import {
   useOrganizationControllerFindOneQuery,
 } from "@/lib/redux/api/generatedApi";
 import { buildIssues } from "@/utils/assessmentIssues";
+import { formatTrainingDate } from "@/utils/trainingDate";
 import StatusChip from "@/components/atoms/StatusChip";
 import SearchField from "@/components/atoms/SearchField";
 import FilterButtons from "@/components/atoms/FilterButtons";
@@ -47,7 +48,15 @@ export default function EmployeeDetailPage() {
   const employee = useMemo(() => {
     if (!rawEmployee) return null;
 
-    const emp = rawEmployee;
+    // Normalize before grouping the timeline, keeping missing dates empty for its fallbacks.
+    const emp = {
+      ...rawEmployee,
+      trainings: rawEmployee.trainings.map((t) => ({
+        ...t,
+        startedDate: t.startedDate && formatTrainingDate(t.startedDate),
+        completedDate: t.completedDate && formatTrainingDate(t.completedDate),
+      })),
+    };
     const reversedTrainings = [...emp.trainings].reverse();
 
     const oeTraining = reversedTrainings.find((t) => t.course === "Office Ergonomics");
@@ -122,7 +131,7 @@ export default function EmployeeDetailPage() {
       officeType: cd.officeType || "-",
       riskLevel: cd.riskLevel || "-",
       discomforts: buildDiscomforts(cd.discomforts ?? []),
-      action: cd.actions?.length ? cd.actions.join(", ") : "-",
+      action: cd.actions?.length ? cd.actions.join("\n") : "-",
       equipment: cd.equipment?.length ? cd.equipment.join("\n") : "-",
       issues: buildIssues(cd.issues, cd.discomforts),
       result: cd.result || cd.issues?.result || "-",
@@ -282,7 +291,7 @@ export default function EmployeeDetailPage() {
             <Box>
               <Typography variant="h6" sx={{ mb: 2, fontSize: "1rem" }}>Training Overview</Typography>
               <TableContainer component={Paper} elevation={0} sx={{ border: "1px solid", borderColor: "divider", borderRadius: "10px", overflow: "auto" }}>
-                <Table size="small" sx={{ minWidth: 400 }}>
+                <Table size="small" sx={{ "& .MuiTableCell-root": { px: { xs: 0.75, sm: 2 } } }}>
                   <TableHead>
                     <TableRow>
                       <TableCell>Date</TableCell>
@@ -293,7 +302,7 @@ export default function EmployeeDetailPage() {
                   <TableBody>
                     {employee.latestTrainings.map((t, i) => (
                       <TableRow key={i} hover>
-                        <TableCell>{t.date}</TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>{t.date}</TableCell>
                         <TableCell sx={{ fontWeight: 500 }}>{t.training}</TableCell>
                         <TableCell><StatusChip status={t.result} /></TableCell>
                       </TableRow>
@@ -329,8 +338,8 @@ export default function EmployeeDetailPage() {
                     {employee.trainings.map((t, i) => (
                       <TableRow key={i} hover>
                         <TableCell sx={{ fontWeight: 500 }}>{t.training}</TableCell>
-                        <TableCell>{t.startedDate}</TableCell>
-                        <TableCell>{t.completedDate}</TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>{t.startedDate}</TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>{t.completedDate}</TableCell>
                         <TableCell><StatusChip status={t.result} /></TableCell>
                       </TableRow>
                     ))}

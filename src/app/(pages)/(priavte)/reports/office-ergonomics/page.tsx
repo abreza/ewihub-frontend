@@ -16,6 +16,7 @@ import {
 } from "@/lib/redux/api/generatedApi";
 import { STATUS_CONFIG, DEFAULT_STATUS_STYLE } from "@/constants";
 import { useCourseReportTable } from "@/hooks/usePaginatedTable";
+import { formatTrainingDate } from "@/utils/trainingDate";
 import PageHeader from "@/components/atoms/PageHeader";
 import FilterButtons from "@/components/atoms/FilterButtons";
 import SearchField from "@/components/atoms/SearchField";
@@ -74,8 +75,8 @@ export default function OfficeErgonomicsPage() {
         ...row,
         slug: row.name.toLowerCase().replace(/\s+/g, "-"),
         uiStatus,
-        start: row.startedDate || "-",
-        end: row.completedDate || "-",
+        start: formatTrainingDate(row.startedDate),
+        end: formatTrainingDate(row.completedDate),
       };
     });
   }, [reportResponse]);
@@ -242,8 +243,8 @@ export default function OfficeErgonomicsPage() {
                           >
                             {row.name}
                           </TableCell>
-                          <TableCell>{row.start}</TableCell>
-                          <TableCell>{row.end}</TableCell>
+                          <TableCell sx={{ whiteSpace: "nowrap" }}>{row.start}</TableCell>
+                          <TableCell sx={{ whiteSpace: "nowrap" }}>{row.end}</TableCell>
                           <TableCell>
                             <Chip
                               label={row.uiStatus}

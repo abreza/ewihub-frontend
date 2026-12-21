@@ -136,10 +136,10 @@ const BodyDiagram: React.FC<BodyDiagramProps> = ({
         />
         <Box
           sx={{
-            position: "absolute", top: 50, right: 12, zIndex: 10,
+            position: "absolute", top: isCompact ? 28 : 50, right: isCompact ? 5 : 12, zIndex: 10,
             bgcolor: alpha(resultColor, 0.08),
             color: resultColor,
-            px: 1.25, py: 0.5,
+            px: isCompact ? 0.5 : 1.25, py: 0.5,
             borderRadius: "6px",
             fontWeight: 700,
             fontSize: isCompact ? 9 : 11,
